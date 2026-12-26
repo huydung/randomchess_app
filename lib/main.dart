@@ -14,6 +14,8 @@ const _version = '1.2.0';
 const _bodyFont = 'Be Vietnam Pro';
 const _titleFont = TextStyle(
   fontFamily: 'Merriweather',
+  color:
+      Colors.white, // the app bar does not add its own colour to a theme style
   fontWeight: FontWeight.w700,
   fontSize: 22,
 );
