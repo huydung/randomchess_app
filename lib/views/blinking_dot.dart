@@ -1,49 +1,40 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BlinkingDotIndicator extends StatefulWidget {
+  const BlinkingDotIndicator({
+    super.key,
+    required this.size,
+    required this.color,
+  });
   final double size;
   final Color color;
 
-  BlinkingDotIndicator({@required this.size, @required this.color});
-
   @override
-  _BlinkingDotIndicatorState createState() => _BlinkingDotIndicatorState();
+  State<BlinkingDotIndicator> createState() => _BlinkingDotIndicatorState();
 }
 
 class _BlinkingDotIndicatorState extends State<BlinkingDotIndicator>
     with SingleTickerProviderStateMixin {
-  AnimationController _animationController;
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+  )..repeat(reverse: true);
 
   @override
-  void initState() {
-    _animationController = new AnimationController(
-        vsync: this, duration: Duration(milliseconds: 500));
-    _animationController.repeat(reverse: true);
-    super.initState();
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: _animationController,
+      opacity: _controller,
       child: Container(
-        decoration: new BoxDecoration(
-          color: widget.color,
-          borderRadius: BorderRadius.all(
-            Radius.circular(
-              widget.size * 0.5,
-            ),
-          ),
-        ),
+        decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
         width: widget.size,
         height: widget.size,
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
   }
 }
