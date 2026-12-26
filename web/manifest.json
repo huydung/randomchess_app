@@ -1,10 +1,10 @@
 {
     "name": "Random Chess",
     "short_name": "Random Chess",
-    "start_url": ".",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#4E000A",
-    "theme_color": "#4E000A",
+    "background_color": "#1C1110",
+    "theme_color": "#1C1110",
     "description": "A chess board with mixed starting positions, for two players.",
     "orientation": "any",
     "prefer_related_applications": false,
@@ -31,5 +31,9 @@
             "type": "image/png",
             "purpose": "maskable"
         }
+    ],
+    "scope": "./",
+    "categories": [
+        "games"
     ]
 }
