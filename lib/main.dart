@@ -223,7 +223,11 @@ class _GamePageState extends State<GamePage> {
       text = '-- WAIT --';
     }
 
-    return Visibility.maintain(
+    return Visibility(
+      // Keep the space, so that the board does not move after the first move.
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
       visible: _saved.isPlaying,
       child: SizedBox(
         height: 48,
