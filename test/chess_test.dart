@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:randomchesshdi/chess.dart';
-import 'package:randomchesshdi/game_data.dart';
+import 'package:random_chess/chess.dart';
+import 'package:random_chess/game_data.dart';
 
 Chess at(String fen) {
   final game = Chess();

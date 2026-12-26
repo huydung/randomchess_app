@@ -1,9 +1,9 @@
-name: randomchesshdi
+name: random_chess
 description: A chess board with mixed starting positions, for two players on one device.
 publish_to: 'none'
 
 # Google Play has version code 1 (1.0.0). Change _version in lib/main.dart too.
-version: 1.2.1+5
+version: 1.2.2+6
 
 environment:
   sdk: ^3.14.0

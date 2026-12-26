@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:randomchesshdi/chess.dart' as ch;
-import 'package:randomchesshdi/game_data.dart';
-import 'package:randomchesshdi/main.dart';
+import 'package:random_chess/chess.dart' as ch;
+import 'package:random_chess/game_data.dart';
+import 'package:random_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> start(WidgetTester tester, Map<String, Object> saved) async {
@@ -188,6 +188,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.textContaining('without names or cookies'), findsOneWidget);
+      expect(find.text('A Gamimato game'), findsOneWidget);
     });
   }
 }

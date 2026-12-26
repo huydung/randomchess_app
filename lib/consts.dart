@@ -1,8 +1,8 @@
 // ignore_for_file: constant_identifier_names
 import 'package:material_ui/material_ui.dart';
 
-const Color K_HDI_DARK_RED = Color(0xffC66969);
-const Color K_HDI_LIGHT_GREY = Color(0xffD6D6D6);
+const Color K_DARK_RED = Color(0xffC66969);
+const Color K_LIGHT_GREY = Color(0xffD6D6D6);
 
 const List<String> K_FEN960_LIST = [
   "bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w - - 0 1",

@@ -8,10 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'board.dart';
 import 'chess.dart' as ch;
 import 'game_data.dart';
-import 'track.dart';
+import 'site.dart';
 import 'views/blinking_dot.dart';
 
-const _version = '1.2.1';
+const _version = '1.2.2';
 const _bodyFont = 'Be Vietnam Pro';
 const _titleFont = TextStyle(
   fontFamily: 'Merriweather',
@@ -329,14 +329,23 @@ class _GamePageState extends State<GamePage> {
       context: context,
       applicationName: 'Random Chess',
       applicationVersion: _version,
-      children: const [
-        Text(
+      children: [
+        const Text(
           'A chess game for two players on one device. Mix the pieces for a '
           'new start each time, or play Chess960 or standard chess.\n\n'
           'Privacy: this game is free. It has no ads and no purchases. '
           'Your current game is saved on this device only. On the games site, '
           'visits, games started and games finished are counted without '
           'names or cookies.',
+        ),
+        const SizedBox(height: 16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: openSite,
+            child: const Text('A Gamimato game'),
+          ),
         ),
       ],
     );
