@@ -8,9 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'board.dart';
 import 'chess.dart' as ch;
 import 'game_data.dart';
+import 'track.dart';
 import 'views/blinking_dot.dart';
 
-const _version = '1.2.0';
+const _version = '1.2.1';
 const _bodyFont = 'Be Vietnam Pro';
 const _titleFont = TextStyle(
   fontFamily: 'Merriweather',
@@ -19,6 +20,9 @@ const _titleFont = TextStyle(
   fontWeight: FontWeight.w700,
   fontSize: 22,
 );
+
+/// Tests replace this to see the events.
+var track = siteTrack;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -73,6 +77,9 @@ class _GamePageState extends State<GamePage> {
   final _game = ch.Chess();
   SavedGame get _saved => widget.saved;
 
+  /// So that undoing and repeating the last move does not count a game twice.
+  late bool _counted;
+
   /// On a phone or tablet, the players sit on opposite sides of the device.
   /// In a browser on a computer, they sit side by side.
   final _faceToFace =
@@ -84,7 +91,14 @@ class _GamePageState extends State<GamePage> {
     super.initState();
     if (!_saved.isPlaying) _saved.fen = startPosition(_saved.mode);
     _game.load(_saved.fen);
+    _counted = _result != null;
   }
+
+  String? get _result => _game.in_checkmate
+      ? 'checkmate'
+      : _game.in_draw
+      ? 'draw'
+      : null;
 
   void _newBoard(BoardMode mode) {
     setState(() {
@@ -93,12 +107,23 @@ class _GamePageState extends State<GamePage> {
         ..fen = startPosition(mode)
         ..isPlaying = false;
       _game.load(_saved.fen);
+      _counted = false;
     });
     _saved.save();
   }
 
   bool _move(String from, String to) {
     if (!_game.move(from, to)) return false;
+    final mode = switch (_saved.mode) {
+      BoardMode.random => 'random board',
+      BoardMode.chess960 => 'chess960',
+      BoardMode.standard => 'standard',
+    };
+    if (!_saved.isPlaying) track('game_start', {'mode': mode});
+    if (_result case final result? when !_counted) {
+      _counted = true;
+      track('game_finish', {'mode': mode, 'result': result});
+    }
     _positionChanged();
     return true;
   }
@@ -308,9 +333,10 @@ class _GamePageState extends State<GamePage> {
         Text(
           'A chess game for two players on one device. Mix the pieces for a '
           'new start each time, or play Chess960 or standard chess.\n\n'
-          'Privacy: this game is free. It has no ads and no purchases, and it '
-          'does not collect any data. It saves your current game on this '
-          'device only.',
+          'Privacy: this game is free. It has no ads and no purchases. '
+          'Your current game is saved on this device only. On the games site, '
+          'visits, games started and games finished are counted without '
+          'names or cookies.',
         ),
       ],
     );
