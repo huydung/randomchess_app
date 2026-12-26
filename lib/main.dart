@@ -3,20 +3,35 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'board.dart';
 import 'chess.dart' as ch;
 import 'game_data.dart';
 import 'views/blinking_dot.dart';
 
-const _version = '1.1.1';
+const _version = '1.2.0';
+const _bodyFont = 'Be Vietnam Pro';
+const _titleFont = TextStyle(
+  fontFamily: 'Merriweather',
+  fontWeight: FontWeight.w700,
+  fontSize: 22,
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // All games on the site share one storage.
+  SharedPreferences.setPrefix('random-chess.');
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks([
-      'chess.dart, chess.js',
-    ], await rootBundle.loadString('assets/chess_license.txt'));
+    for (final (name, file) in [
+      ('chess.dart, chess.js', 'chess_license.txt'),
+      ('Be Vietnam Pro', 'fonts/BeVietnamPro-OFL.txt'),
+      ('Merriweather', 'fonts/Merriweather-OFL.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        name,
+      ], await rootBundle.loadString('assets/$file'));
+    }
   });
   runApp(RandomChessApp(saved: await SavedGame.load()));
 }
@@ -30,6 +45,9 @@ class RandomChessApp extends StatelessWidget {
     return MaterialApp(
       title: 'Random Chess',
       theme: ThemeData(
+        fontFamily: _bodyFont,
+        appBarTheme: const AppBarTheme(titleTextStyle: _titleFont),
+        textTheme: const TextTheme(headlineSmall: _titleFont),
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.red,
           brightness: Brightness.dark,
@@ -193,7 +211,11 @@ class _GamePageState extends State<GamePage> {
         borderRadius: BorderRadius.circular(10),
         fillColor: Colors.white70,
         selectedColor: Colors.black,
-        textStyle: const TextStyle(fontSize: 18),
+        textStyle: const TextStyle(
+          fontFamily: _bodyFont,
+          fontWeight: FontWeight.w600,
+          fontSize: 18,
+        ),
         isSelected: [for (final m in BoardMode.values) m == _saved.mode],
         onPressed: (i) => _newBoard(BoardMode.values[i]),
         children: [
@@ -256,7 +278,8 @@ class _GamePageState extends State<GamePage> {
                       text,
                       style: TextStyle(
                         fontSize: 18,
-                        color: dot == null ? Colors.grey : null,
+                        fontWeight: FontWeight.w600,
+                        color: dot == null ? Colors.white70 : null,
                       ),
                     ),
                   ),
@@ -283,9 +306,9 @@ class _GamePageState extends State<GamePage> {
         Text(
           'A chess game for two players on one device. Mix the pieces for a '
           'new start each time, or play Chess960 or standard chess.\n\n'
-          'Privacy: this game is free. It has no ads and no purchases, does '
-          'not use the internet, and does not collect any data. It saves your '
-          'current game on this device only.',
+          'Privacy: this game is free. It has no ads and no purchases, and it '
+          'does not collect any data. It saves your current game on this '
+          'device only.',
         ),
       ],
     );
