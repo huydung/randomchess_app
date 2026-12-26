@@ -267,7 +267,7 @@ class _GamePageState extends State<GamePage> {
             padding: const EdgeInsets.symmetric(horizontal: 15),
             child: Row(
               children: [
-                if (dot != null) ...[
+                if (dot != null && _saved.isPlaying) ...[
                   BlinkingDotIndicator(color: dot, size: 20),
                   const SizedBox(width: 5),
                 ],

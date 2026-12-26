@@ -61,6 +61,14 @@ void main() {
     expect(find.text('DRAW'), findsNWidgets(2));
   });
 
+  testWidgets('does not redraw all the time while a player thinks', (
+    tester,
+  ) async {
+    await start(tester, playing);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
   testWidgets('damaged saved data starts a new board', (tester) async {
     await start(tester, {'fen': 'broken', 'lastSelectedMode': 9});
     expect(find.text('Random Board'), findsOneWidget);
