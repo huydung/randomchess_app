@@ -858,12 +858,11 @@ class Chess {
             add_move(board, moves, i, square2, BITS_BIG_PAWN);
           }
 
-          /* huydung add double square on random board */
+          /* Double square on random board */
           var square2plus = i + PAWN_OFFSETS[us]![1];
           if (first_rank[us] == rank(i) && board[square2plus] == null) {
             add_move(board, moves, i, square2plus, BITS_BIG_PAWN);
           }
-          /* end of huydung add */
         }
 
         /* pawn captures */

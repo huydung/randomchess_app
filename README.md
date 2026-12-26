@@ -1,7 +1,7 @@
 # Random Chess
 
 A chess board with mixed starting positions, for two players on one device.
-Free, with no ads, no purchases and no data collection. I made it for my son :)
+A Gamimato game. Free, with no ads and no purchases. I made it for my son :)
 
 - **Random Board**: all 16 pieces of each side are mixed. The king is never in the
   front row, and the bishops are on different colors. A pawn on the first rank can
@@ -10,8 +10,8 @@ Free, with no ads, no purchases and no data collection. I made it for my son :)
 
 ## Build
 
-The game is a web app, hosted with the other games in
-[cute-zombies](https://github.com/huydung/cute-zombies). Flutter 3.50.4.
+The game is a web app, hosted with the other games on the
+[games site](https://github.com/huydung/cute-zombies). Flutter 3.50.4.
 
     flutter test
     bash tool/build_web.sh

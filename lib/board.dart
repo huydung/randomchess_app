@@ -91,8 +91,8 @@ class _ChessboardState extends State<Chessboard> {
     final color = isKingInCheck
         ? const Color(0xffBE012A)
         : (rank + file).isEven
-        ? K_HDI_LIGHT_GREY
-        : K_HDI_DARK_RED;
+        ? K_LIGHT_GREY
+        : K_DARK_RED;
 
     return DragTarget<String>(
       onWillAcceptWithDetails: (d) => d.data != name,
