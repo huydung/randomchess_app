@@ -66,42 +66,77 @@ void main() {
     expect(find.text('Random Board'), findsOneWidget);
   });
 
-  // Folded, open, both rotations, split screen, tablet, very small.
-  for (final size in const [
-    Size(360, 800),
-    Size(411, 960),
-    Size(960, 411),
-    Size(750, 832),
-    Size(832, 750),
-    Size(400, 380),
-    Size(1280, 800),
-    Size(220, 220),
-  ]) {
-    testWidgets('fits $size', (tester) async {
+  // Sizes in dp. Each one is tested upright and sideways, with the system bars
+  // of a phone, at normal and at very large text.
+  const screens = {
+    'very small phone': Size(320, 568),
+    'small phone': Size(360, 640),
+    'normal phone': Size(360, 800),
+    'large phone': Size(412, 915),
+    'Fold 8 folded': Size(475, 751),
+    'Fold 8 open': Size(704, 933),
+    '7 inch tablet': Size(600, 960),
+    '10 inch tablet': Size(800, 1280),
+    '13 inch tablet': Size(1024, 1366),
+  };
+  for (final MapEntry(key: name, value: upright) in screens.entries) {
+    for (final size in [upright, upright.flipped]) {
+      for (final textScale in [1.0, 2.0]) {
+        testWidgets('$name $size, text x$textScale', (tester) async {
+          const bars = FakeViewPadding(top: 24, bottom: 24);
+          tester.view
+            ..physicalSize = size
+            ..devicePixelRatio = 1
+            ..padding = bars
+            ..viewPadding = bars;
+          tester.platformDispatcher.textScaleFactorTestValue = textScale;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await start(tester, playing);
+          expect(tester.takeException(), isNull);
+
+          final board = tester
+              .getRect(square('a8 black rook'))
+              .expandToInclude(tester.getRect(square('h1 white rook')));
+          expect(board.width, moreOrLessEquals(board.height, epsilon: 0.01));
+          // Everything is on the screen, without scrolling.
+          final screen = const EdgeInsets.symmetric(vertical: 24)
+              .deflateRect(Offset.zero & size);
+          for (final rect in [
+            board,
+            for (final found in [
+              find.text('UNDO').first,
+              find.text('UNDO').last,
+              find.text('Random Board'),
+              find.text('Standard'),
+            ])
+              tester.getRect(found),
+          ]) {
+            expect(screen.expandToInclude(rect), screen);
+          }
+          // The board uses most of the short side of the screen.
+          expect(
+            board.width / size.shortestSide,
+            greaterThan(size.shortestSide < 360 ? 0.65 : 0.7),
+          );
+        });
+      }
+    }
+  }
+
+  // Split screen and other small windows: the board scrolls.
+  for (final size in const [Size(400, 380), Size(220, 220)]) {
+    testWidgets('small window $size', (tester) async {
       tester.view
         ..physicalSize = size
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await start(tester, playing);
       expect(tester.takeException(), isNull);
-      if (size.shortestSide >= 360) {
-        final a8 = tester.getRect(square('a8 black rook'));
-        final h1 = tester.getRect(square('h1 white rook'));
-        expect(a8.left, greaterThanOrEqualTo(0));
-        expect(h1.right, lessThanOrEqualTo(size.width));
-        expect(a8.width, moreOrLessEquals(a8.height));
-      }
       await tester.tap(find.byTooltip('About and privacy'));
-      await tester.pumpAndSettleSafe();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.textContaining('does not collect any data'), findsOneWidget);
     });
-  }
-}
-
-extension on WidgetTester {
-  // The turn dot blinks forever, so pumpAndSettle never ends.
-  Future<void> pumpAndSettleSafe() async {
-    await pump();
-    await pump(const Duration(seconds: 1));
   }
 }

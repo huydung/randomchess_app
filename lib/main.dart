@@ -9,7 +9,7 @@ import 'chess.dart' as ch;
 import 'game_data.dart';
 import 'views/blinking_dot.dart';
 
-const _version = '1.1.0';
+const _version = '1.1.1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -114,57 +114,63 @@ class _GamePageState extends State<GamePage> {
           builder: (context, box) {
             const turnRows = 2 * 48.0,
                 buttonRow = 72.0,
-                buttonColumn = 190.0,
-                minBoard = 240.0;
+                sideColumn = 240.0,
+                minBoard = 200.0;
             final below = math.min(
               box.maxWidth,
               box.maxHeight - turnRows - buttonRow,
             );
-            final beside = math.min(
-              box.maxWidth - buttonColumn,
-              box.maxHeight - turnRows,
-            );
+            final beside = math.min(box.maxWidth - sideColumn, box.maxHeight);
             // Use the layout that gives the larger board. This also covers the
             // almost square screen of an open foldable phone.
-            final vertical = beside > below && beside >= minBoard;
+            final sideways = beside > below && beside >= minBoard;
             // In a very small window, scroll instead of a board too small to tap.
             final size = math.max(
               math.min(minBoard, box.maxWidth),
-              vertical ? beside : below,
+              sideways ? beside : below,
             );
-            final board = SizedBox(
-              width: size,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _turnRow(ch.Color.BLACK),
-                  Chessboard(
-                    game: _game,
-                    fen: _saved.fen,
-                    size: size,
-                    rotateBlack: _faceToFace,
-                    onMove: _move,
-                  ),
-                  _turnRow(ch.Color.WHITE),
-                ],
-              ),
+            final board = Chessboard(
+              game: _game,
+              fen: _saved.fen,
+              size: size,
+              rotateBlack: _faceToFace,
+              onMove: _move,
             );
             return Center(
               child: SingleChildScrollView(
-                child: vertical
+                child: sideways
                     ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
-                            width: buttonColumn,
-                            child: Center(child: _modeButtons(Axis.vertical)),
+                            width: sideColumn,
+                            height: size,
+                            child: Column(
+                              children: [
+                                _turnRow(ch.Color.BLACK),
+                                Expanded(
+                                  child: Center(
+                                    child: _modeButtons(Axis.vertical),
+                                  ),
+                                ),
+                                _turnRow(ch.Color.WHITE),
+                              ],
+                            ),
                           ),
                           board,
                         ],
                       )
                     : Column(
                         children: [
+                          SizedBox(
+                            width: size,
+                            child: _turnRow(ch.Color.BLACK),
+                          ),
                           board,
+                          SizedBox(
+                            width: size,
+                            child: _turnRow(ch.Color.WHITE),
+                          ),
                           SizedBox(
                             height: buttonRow,
                             child: Center(child: _modeButtons(Axis.horizontal)),
@@ -242,13 +248,16 @@ class _GamePageState extends State<GamePage> {
                   const SizedBox(width: 5),
                 ],
                 Expanded(
-                  child: Text(
-                    text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: dot == null ? Colors.grey : null,
+                  // Shrink the text if the player uses very large text.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      text,
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: dot == null ? Colors.grey : null,
+                      ),
                     ),
                   ),
                 ),
