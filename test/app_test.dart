@@ -69,6 +69,49 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
   });
 
+  testWidgets('counts each game once', (tester) async {
+    final events = <String>[];
+    final before = track;
+    track = (event, data) => events.add('$event $data');
+    addTearDown(() => track = before);
+
+    Future<void> move(String from, String to) async {
+      await tester.tap(square(from));
+      await tester.pump();
+      await tester.tap(square(to));
+      await tester.pump();
+    }
+
+    await start(tester, {});
+    await tester.tap(find.text('Standard'));
+    await tester.pump();
+    expect(events, isEmpty);
+
+    await move('f2 white pawn', 'f3');
+    expect(events, ['game_start {mode: standard}']);
+    await move('e7 black pawn', 'e5');
+    await move('g2 white pawn', 'g4');
+    await move('d8 black queen', 'h4');
+    await tester.tap(find.text('UNDO').first);
+    await tester.pump();
+    await move('d8 black queen', 'h4');
+    expect(events, [
+      'game_start {mode: standard}',
+      'game_finish {mode: standard, result: checkmate}',
+    ]);
+
+    await tester.tap(find.text('Standard'));
+    await tester.pump();
+    await move('e2 white pawn', 'e4');
+    expect(events.last, 'game_start {mode: standard}');
+    expect(events, hasLength(3));
+
+    // A game that continues after a restart is not a new game.
+    await start(tester, playing);
+    await move('e2 white pawn', 'e4');
+    expect(events, hasLength(3));
+  });
+
   testWidgets('damaged saved data starts a new board', (tester) async {
     await start(tester, {'fen': 'broken', 'lastSelectedMode': 9});
     expect(find.text('Random Board'), findsOneWidget);
@@ -144,7 +187,7 @@ void main() {
       await tester.tap(find.byTooltip('About and privacy'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.textContaining('does not collect any data'), findsOneWidget);
+      expect(find.textContaining('without names or cookies'), findsOneWidget);
     });
   }
 }
